@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="bg-white py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center">
+            <h1 class="text-4xl font-bold text-gray-900 mb-4">Our Products</h1>
+            <p class="text-xl text-gray-600 max-w-2xl mx-auto">Discover our carefully curated selection of products across all categories.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Products by Category -->
+<section class="py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {% if categories %}
+            {% for category in categories %}
+                <div class="mb-16">
+                    <!-- Category Header -->
+                    <div class="flex items-center justify-between mb-8">
+                        <div>
+                            <h2 class="text-3xl font-bold text-gray-900">{{ category.name }}</h2>
+                            {% if category.description %}
+                                <p class="text-gray-600 mt-2">{{ category.description }}</p>
+                            {% endif %}
+                        </div>
+                        {% if category.products|length >= 5 %}
+                            <a href="/products/{{ category.slug }}" class="inline-flex items-center px-4 py-2 border border-primary-300 text-primary-700 bg-primary-50 rounded-md hover:bg-primary-100 transition-colors focus-ring">
+                                View All
+                                <svg class="ml-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                </svg>
+                            </a>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Products Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+                        {% for product in category.products %}
+                            <div class="product-card bg-white rounded-lg shadow-md overflow-hidden">
+                                <!-- Product Image -->
+                                <div class="aspect-square bg-gray-200 overflow-hidden">
+                                    {% if product.primary_image_url %}
+                                        <img src="{{ product.primary_image_url }}" alt="{{ product.name }}" class="product-image w-full h-full object-cover">
+                                    {% else %}
+                                        <div class="w-full h-full flex items-center justify-center text-gray-400">
+                                            <svg class="w-16 h-16" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path>
+                                            </svg>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Product Info -->
+                                <div class="p-4">
+                                    <h3 class="font-semibold text-lg mb-2 truncate">{{ product.name }}</h3>
+                                    
+                                    <!-- Price -->
+                                    <div class="mb-3">
+                                        {% if product.is_discounted %}
+                                            <div class="flex items-center space-x-2">
+                                                <span class="text-xl font-bold text-red-600">${{ "%.2f"|format(product.final_price) }}</span>
+                                                <span class="text-sm text-gray-500 line-through">${{ "%.2f"|format(product.price) }}</span>
+                                                <span class="bg-red-100 text-red-800 text-xs font-semibold px-2 py-1 rounded">
+                                                    {% if product.discount_percent %}{{ "%.0f"|format(product.discount_percent) }}% OFF{% else %}SALE{% endif %}
+                                                </span>
+                                            </div>
+                                        {% else %}
+                                            <span class="text-xl font-bold text-gray-900">${{ "%.2f"|format(product.price) }}</span>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <!-- Stock Status -->
+                                    {% if product.stock_quantity > 0 %}
+                                        <div class="text-sm text-green-600 mb-3">In Stock ({{ product.stock_quantity }})</div>
+                                    {% else %}
+                                        <div class="text-sm text-red-600 mb-3">Out of Stock</div>
+                                    {% endif %}
+                                    
+                                    <!-- View Details Button -->
+                                    <a href="/products/{{ category.slug }}/{{ product.slug }}" class="btn-primary block w-full bg-primary-600 text-white text-center py-2 rounded hover:bg-primary-700 focus-ring">
+                                        View Details
+                                    </a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                        
+                        <!-- Show message if fewer than 5 products -->
+                        {% if category.products|length < 5 and category.products|length > 0 %}
+                            <!-- Empty slots would be here if we wanted to show consistent grid -->
+                        {% endif %}
+                    </div>
+                    
+                    <!-- No Products Message -->
+                    {% if not category.products %}
+                        <div class="text-center py-12 bg-gray-50 rounded-lg">
+                            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2 2v-5m16 0h-5.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H1"></path>
+                            </svg>
+                            <h3 class="text-lg font-medium text-gray-900 mt-4">No products available</h3>
+                            <p class="text-gray-500">Check back later for new products in this category.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <!-- No Categories Message -->
+            <div class="text-center py-16">
+                <svg class="mx-auto h-16 w-16 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                </svg>
+                <h2 class="text-2xl font-bold text-gray-900 mt-6">No products available</h2>
+                <p class="text-gray-600 mt-2">Our catalog is being updated. Please check back soon!</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

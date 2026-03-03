@@ -1,0 +1,297 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Product Detail Section -->
+<section class="py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Breadcrumb -->
+        <nav class="mb-8">
+            <ol class="flex items-center space-x-2 text-sm text-gray-600">
+                <li><a href="/" class="hover:text-primary-600 transition-colors focus-ring px-1 py-1 rounded">Home</a></li>
+                <li><span class="text-gray-400">/</span></li>
+                <li><a href="/products" class="hover:text-primary-600 transition-colors focus-ring px-1 py-1 rounded">Products</a></li>
+                <li><span class="text-gray-400">/</span></li>
+                <li><a href="/products/{{ product.category.slug }}" class="hover:text-primary-600 transition-colors focus-ring px-1 py-1 rounded">{{ product.category.name }}</a></li>
+                <li><span class="text-gray-400">/</span></li>
+                <li class="text-gray-800">{{ product.name }}</li>
+            </ol>
+        </nav>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+            <!-- Product Image -->
+            <div class="space-y-4">
+                <div class="aspect-square bg-gray-200 rounded-lg overflow-hidden relative">
+                    {% if product.primary_image_url %}
+                        <img src="{{ product.primary_image_url }}" alt="{{ product.name }}" class="w-full h-full object-cover">
+                    {% else %}
+                        <div class="w-full h-full flex items-center justify-center text-gray-400">
+                            <svg class="w-32 h-32" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Discount Badge -->
+                    {% if product.is_discounted %}
+                        <div class="absolute top-4 left-4 bg-red-600 text-white px-3 py-2 rounded text-lg font-bold">
+                            {% if product.discount_percent %}{{ "%.0f"|format(product.discount_percent) }}% OFF{% else %}SALE{% endif %}
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Stock Status -->
+                    {% if product.stock_quantity <= 0 %}
+                        <div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+                            <span class="bg-red-600 text-white px-6 py-3 rounded-lg font-bold text-lg">Out of Stock</span>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Placeholder for additional images -->
+                <div class="hidden lg:grid grid-cols-4 gap-2">
+                    {% for i in range(3) %}
+                        <div class="aspect-square bg-gray-100 rounded border cursor-pointer hover:border-primary-500 transition-colors hover:shadow-md">
+                            <div class="w-full h-full flex items-center justify-center text-gray-400">
+                                <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Product Info -->
+            <div class="space-y-6">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900 mb-2">{{ product.name }}</h1>
+                    <p class="text-primary-600 font-medium">
+                        <a href="/products/{{ product.category.slug }}" class="hover:underline">{{ product.category.name }}</a>
+                    </p>
+                </div>
+                
+                <!-- Price -->
+                <div class="space-y-2">
+                    {% if product.is_discounted %}
+                        <div class="flex items-center space-x-4">
+                            <span class="text-4xl font-bold text-red-600">${{ "%.2f"|format(product.final_price) }}</span>
+                            <span class="text-2xl text-gray-500 line-through">${{ "%.2f"|format(product.price) }}</span>
+                        </div>
+                        <div class="text-lg text-green-600 font-semibold">
+                            You save ${{ "%.2f"|format(product.price - product.final_price) }} ({{ "%.0f"|format(product.discount_percent) }}% off)
+                        </div>
+                    {% else %}
+                        <span class="text-4xl font-bold text-gray-900">${{ "%.2f"|format(product.price) }}</span>
+                    {% endif %}
+                </div>
+                
+                <!-- Stock Status -->
+                <div class="space-y-2">
+                    {% if product.stock_quantity > 0 %}
+                        {% if product.stock_quantity <= 10 %}
+                            <div class="flex items-center space-x-2 text-orange-600">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                                </svg>
+                                <span class="font-semibold">Only {{ product.stock_quantity }} left in stock!</span>
+                            </div>
+                        {% else %}
+                            <div class="flex items-center space-x-2 text-green-600">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                </svg>
+                                <span class="font-semibold">In Stock</span>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="flex items-center space-x-2 text-red-600">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                            </svg>
+                            <span class="font-semibold">Out of Stock</span>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Description -->
+                {% if product.description %}
+                    <div class="prose max-w-none">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2">Description</h3>
+                        <p class="text-gray-600 leading-relaxed">{{ product.description }}</p>
+                    </div>
+                {% endif %}
+                
+                <!-- Purchase Section -->
+                <div class="border-t pt-6">
+                    {% if product.stock_quantity > 0 %}
+                        <!-- Quantity Selector -->
+                        <div class="flex items-center space-x-4 mb-6">
+                            <label for="quantity" class="text-sm font-medium text-gray-700">Quantity:</label>
+                            <div class="flex items-center border border-gray-300 rounded-md">
+                                <button type="button" class="p-2 text-gray-500 hover:text-gray-700" onclick="decreaseQuantity()">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path>
+                                    </svg>
+                                </button>
+                                <input type="number" id="quantity" value="1" min="1" max="{{ product.stock_quantity }}" 
+                                       class="w-16 text-center border-0 focus:ring-0 focus:outline-none">
+                                <button type="button" class="p-2 text-gray-500 hover:text-gray-700" onclick="increaseQuantity()">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="space-y-4">
+                            <button class="btn-primary w-full bg-primary-600 text-white py-4 px-6 rounded-lg font-semibold text-lg hover:bg-primary-700 focus-ring" 
+                                    onclick="addToCart()">
+                                Add to Cart - $<span id="total-price">{{ "%.2f"|format(product.final_price) }}</span>
+                            </button>
+                            
+                            <button class="w-full border-2 border-primary-600 text-primary-600 py-4 px-6 rounded-lg font-semibold text-lg hover:bg-primary-50 transition-colors focus-ring">
+                                Add to Wishlist
+                            </button>
+                        </div>
+                    {% else %}
+                        <div class="bg-gray-50 border border-gray-200 rounded-lg p-6 text-center">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-2">Out of Stock</h3>
+                            <p class="text-gray-600 mb-4">This item is currently unavailable.</p>
+                            <button class="bg-gray-300 text-gray-500 py-3 px-6 rounded-lg font-semibold cursor-not-allowed" disabled>
+                                Notify When Available
+                            </button>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Product Info -->
+                <div class="border-t pt-6 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                        <div class="flex items-center space-x-2 text-gray-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h1.586a1 1 0 01.707.293l2.414 2.414a1 1 0 00.707.293H20a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path>
+                            </svg>
+                            <span>Free shipping on orders over $50</span>
+                        </div>
+                        <div class="flex items-center space-x-2 text-gray-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                            </svg>
+                            <span>30-day return policy</span>
+                        </div>
+                        <div class="flex items-center space-x-2 text-gray-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span>1-year warranty included</span>
+                        </div>
+                        <div class="flex items-center space-x-2 text-gray-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            </svg>
+                            <span>Track your order</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Related Products -->
+<section class="py-12 bg-gray-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 class="text-2xl font-bold text-gray-900 mb-8">More from {{ product.category.name }}</h2>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {% for related_product in related_products %}
+                <div class="product-card bg-white rounded-lg shadow-md overflow-hidden">
+                    <div class="aspect-square bg-gray-200 relative overflow-hidden">
+                        {% if related_product.primary_image_url %}
+                            <img src="{{ related_product.primary_image_url }}" alt="{{ related_product.name }}" class="product-image w-full h-full object-cover">
+                        {% else %}
+                            <div class="w-full h-full flex items-center justify-center text-gray-400">
+                                <svg class="w-16 h-16" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path>
+                                </svg>
+                            </div>
+                        {% endif %}
+                        
+                        {% if related_product.is_discounted %}
+                            <div class="absolute top-2 left-2 bg-red-600 text-white px-2 py-1 rounded text-xs font-semibold">
+                                {% if related_product.discount_percent %}{{ "%.0f"|format(related_product.discount_percent) }}% OFF{% else %}SALE{% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="p-4">
+                        <h3 class="font-semibold mb-2 line-clamp-2">{{ related_product.name }}</h3>
+                        <div class="mb-3">
+                            {% if related_product.is_discounted %}
+                                <span class="text-lg font-bold text-red-600">${{ "%.2f"|format(related_product.final_price) }}</span>
+                                <span class="text-sm text-gray-500 line-through ml-2">${{ "%.2f"|format(related_product.price) }}</span>
+                            {% else %}
+                                <span class="text-lg font-bold text-gray-900">${{ "%.2f"|format(related_product.price) }}</span>
+                            {% endif %}
+                        </div>
+                        
+                        <a href="/products/{{ product.category.slug }}/{{ related_product.slug }}" 
+                           class="btn-primary block text-center py-2 px-4 bg-primary-600 text-white rounded hover:bg-primary-700 focus-ring text-sm font-semibold">
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-8">
+            <a href="/products/{{ product.category.slug }}" 
+               class="inline-flex items-center px-6 py-3 border border-primary-300 text-primary-700 bg-primary-50 rounded-lg hover:bg-primary-100 transition-colors focus-ring">
+                View All {{ product.category.name }}
+                <svg class="ml-2 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+            </a>
+        </div>
+    </div>
+</section>
+
+<script>
+const productPrice = parseFloat('{{ product.final_price }}');
+const maxQuantity = parseInt('{{ product.stock_quantity }}');
+
+function increaseQuantity() {
+    const input = document.getElementById('quantity');
+    const currentValue = parseInt(input.value);
+    if (currentValue < maxQuantity) {
+        input.value = currentValue + 1;
+        updateTotalPrice();
+    }
+}
+
+function decreaseQuantity() {
+    const input = document.getElementById('quantity');
+    const currentValue = parseInt(input.value);
+    if (currentValue > 1) {
+        input.value = currentValue - 1;
+        updateTotalPrice();
+    }
+}
+
+function updateTotalPrice() {
+    const quantity = parseInt(document.getElementById('quantity').value);
+    const total = (productPrice * quantity).toFixed(2);
+    document.getElementById('total-price').textContent = total;
+}
+
+function addToCart() {
+    const quantity = parseInt(document.getElementById('quantity').value);
+    // Future implementation: Add to cart functionality
+    alert(`Added ${quantity} item(s) to cart!`);
+}
+
+// Update price when quantity input changes
+document.getElementById('quantity').addEventListener('input', updateTotalPrice);
+</script>
+{% endblock %}
